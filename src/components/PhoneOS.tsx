@@ -11,7 +11,7 @@ import { easeInOut, lerp, smoothstep } from '../hooks';
 // state into the home screen, the app-launch zoom and the app-switcher slide, writing styles
 // directly — no re-renders per frame, only when the set of open app windows changes.
 
-const SCREENS: Record<Project['id'], ComponentType> = {
+const SCREENS: Record<Project['id'], ComponentType<{ open: boolean }>> = {
   akbar: FlightScreen,
   tryware: TryOnScreen,
   buggy: RideScreen,
@@ -50,6 +50,8 @@ const PhoneOS = forwardRef<PhoneOSHandle, Props>(function PhoneOS({ onLaunch, on
   const reduced = useRef(false);
   const shownKey = useRef('');
   const [shown, setShown] = useState<number[]>([]);
+  const openNow = useRef(-1);
+  const [openApp, setOpenApp] = useState(-1);
 
   const paintWindow = useCallback((i: number, el: HTMLDivElement) => {
     const { h, p } = st.current;
@@ -126,6 +128,12 @@ const PhoneOS = forwardRef<PhoneOSHandle, Props>(function PhoneOS({ onLaunch, on
         if (key !== shownKey.current) {
           shownKey.current = key;
           setShown(need);
+        }
+        // The app that has finished opening and sits still — a screen with a demo plays it then
+        const open = h < 0.0005 && Math.abs(p - Math.round(p)) < 0.0005 ? Math.round(p) : -1;
+        if (open !== openNow.current) {
+          openNow.current = open;
+          setOpenApp(open);
         }
         paint();
       },
@@ -248,7 +256,7 @@ const PhoneOS = forwardRef<PhoneOSHandle, Props>(function PhoneOS({ onLaunch, on
         const look = APP_LOOK[pr.id];
         return (
           <div key={pr.id} ref={setWin(i)} className="os-window" aria-hidden="true">
-            <Screen />
+            <Screen open={openApp === i} />
             <div className="os-face" style={{ background: look.icon }}>
               <look.Glyph strokeWidth={1.6} />
             </div>

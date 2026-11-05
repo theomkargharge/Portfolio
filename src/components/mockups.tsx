@@ -8,9 +8,11 @@ import {
   BedDouble,
   Briefcase,
   Bug,
+  Camera,
   Check,
   ChevronLeft,
   Copy,
+  Download,
   FileCheck2,
   FileDown,
   Headphones,
@@ -32,6 +34,7 @@ import {
   Wifi,
 } from 'lucide-react';
 import portrait from '../assets/portrait.jpg';
+import tryOnLook from '../assets/tryon-velvet.jpg';
 import { experience, profile, projects } from '../data';
 
 const prefersReducedMotion = () =>
@@ -301,13 +304,36 @@ export function FlightScreen() {
 /* ------------------------------------------------------------------ */
 
 const swatches = [
-  'linear-gradient(140deg,#1e2a4a,#0f1629)',
+  'linear-gradient(140deg,#1e2a4a,#0f1629)', // navy — what the photo is wearing
   'linear-gradient(140deg,#d6c7a9,#9c8b6c)',
   'linear-gradient(140deg,#3b3b3f,#17171a)',
-  'linear-gradient(140deg,#7a2e3a,#3d1219)',
+  'radial-gradient(80% 60% at 30% 20%,rgba(255,190,210,0.22),transparent 70%),linear-gradient(140deg,#6e2339,#2b0a16)', // burgundy velvet
 ];
+const PICK = 3;
 
-export function TryOnScreen() {
+// your photo → outfit picked → generating → the new look → fade back, and round again
+const TRYON_WAIT = [500, 800, 2300, 5200, 650];
+const TRYON_DONE = 3;
+const SCAN = '2.1s cubic-bezier(0.45,0,0.55,1)';
+
+export function TryOnScreen({ open }: { open: boolean }) {
+  const [step, setStep] = useState(() => (prefersReducedMotion() ? TRYON_DONE : 0));
+  const [loaded, setLoaded] = useState(false);
+  // The demo waits until the app has finished opening (and the new look has downloaded)
+  const waiting = step === 0 && !(open && loaded);
+
+  useEffect(() => {
+    if (waiting || prefersReducedMotion()) return;
+    const t = setTimeout(() => setStep((s) => (s + 1) % TRYON_WAIT.length), TRYON_WAIT[step]);
+    return () => clearTimeout(t);
+  }, [step, waiting]);
+
+  const picked = step > 0 && step < 4;
+  const generating = step === 2;
+  const ready = step === TRYON_DONE;
+  const fading = step === 4;
+  const credits = generating || ready ? 22 : 24;
+
   return (
     <div className="flex h-full flex-col bg-[#0d0b12]">
       <StatusBar />
@@ -317,25 +343,93 @@ export function TryOnScreen() {
           TryWare
         </div>
         <div className="flex items-center gap-[0.35em] rounded-full border border-[#a5b4fc]/25 bg-[#a5b4fc]/10 px-[0.75em] py-[0.3em] text-[0.78em] font-medium text-[#e0e7ff]">
-          ✦ 24 credits
+          ✦
+          <span key={credits} className="msg-in inline-block">
+            {credits}
+          </span>
+          credits
         </div>
       </div>
 
       <div className="relative mx-[0.9em] min-h-0 flex-1 overflow-hidden rounded-[1.4em] border border-white/[0.08]">
-        <img src={portrait} alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_20%]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0d0b12] via-transparent to-[#0d0b12]/30" />
-        <div className="scan absolute inset-x-0 h-[2px]" style={{ background: 'linear-gradient(90deg,transparent,#a5b4fc,#8be9ff,transparent)', boxShadow: '0 0 18px 4px rgba(139,233,255,0.55)' }} />
-        <div className="absolute left-[0.7em] top-[0.7em] flex items-center gap-[0.45em] rounded-full bg-black/55 px-[0.7em] py-[0.35em] text-[0.74em] text-white backdrop-blur">
-          <span className="spin h-[0.85em] w-[0.85em] rounded-full border-[1.5px] border-white/25 border-t-white" />
-          Generating · HD
+        {/* The photo you upload… */}
+        <img
+          src={portrait}
+          alt=""
+          draggable={false}
+          className="absolute inset-0 h-full w-full object-cover object-[50%_20%] transition-[filter] duration-500"
+          style={{ filter: generating ? 'saturate(0.4) brightness(0.7)' : 'none' }}
+        />
+        {/* …and you in the outfit, painted in behind the scan line */}
+        <div className="absolute inset-0" style={{ opacity: fading ? 0 : 1, transition: fading ? 'opacity 0.6s ease' : 'none' }}>
+          <img
+            src={tryOnLook}
+            alt=""
+            draggable={false}
+            onLoad={() => setLoaded(true)}
+            className="absolute inset-0 h-full w-full object-cover object-[50%_20%]"
+            style={{ clipPath: step >= 2 ? 'inset(0)' : 'inset(0 0 100% 0)', transition: generating ? `clip-path ${SCAN}` : 'none' }}
+          />
+          {ready && <div className="tryon-sheen absolute inset-0" />}
         </div>
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0d0b12] via-transparent to-[#0d0b12]/30" />
+
+        <div
+          className="absolute inset-0"
+          style={{
+            transform: step >= 2 ? 'none' : 'translateY(-100%)',
+            opacity: generating ? 1 : 0,
+            transition: generating ? `transform ${SCAN}, opacity 0.2s` : 'opacity 0.35s',
+          }}
+        >
+          <div className="absolute inset-x-0 bottom-0 h-[24%]" style={{ background: 'linear-gradient(to bottom,transparent,rgba(139,233,255,0.18))' }} />
+          <div className="absolute inset-x-0 bottom-0 h-[2px]" style={{ background: 'linear-gradient(90deg,transparent,#a5b4fc,#8be9ff,transparent)', boxShadow: '0 0 18px 4px rgba(139,233,255,0.55)' }} />
+          {[18, 47, 76].map((x, i) => (
+            <span key={x} className="tryon-spark" style={{ left: `${x}%`, animationDelay: `${-i * 0.35}s` }}>
+              ✦
+            </span>
+          ))}
+        </div>
+
+        <div
+          key={generating ? 'gen' : ready ? 'ready' : 'photo'}
+          className="msg-in absolute left-[0.7em] top-[0.7em] flex items-center gap-[0.45em] rounded-full bg-black/55 px-[0.7em] py-[0.35em] text-[0.74em] text-white backdrop-blur"
+        >
+          {generating ? (
+            <>
+              <span className="spin h-[0.85em] w-[0.85em] rounded-full border-[1.5px] border-white/25 border-t-white" />
+              Generating · HD
+            </>
+          ) : ready ? (
+            <>
+              <Check size="1em" className="text-[#4ade80]" /> Try-on ready
+            </>
+          ) : (
+            <>
+              <Camera size="1em" /> Your photo
+            </>
+          )}
+        </div>
+
+        {(ready || fading) && (
+          <div className="absolute right-[0.7em] top-[0.7em] w-[27%]" style={{ opacity: fading ? 0 : 1, transition: 'opacity 0.4s' }}>
+            <div className="msg-in">
+              <img src={portrait} alt="" draggable={false} className="aspect-[4/5] w-full rounded-[0.7em] object-cover object-[50%_18%] shadow-[0_8px_20px_-6px_rgba(0,0,0,0.8)] ring-1 ring-white/50" />
+              <div className="mt-[0.3em] text-center text-[0.6em] font-medium text-white/80">Before</div>
+            </div>
+          </div>
+        )}
+
         <div className="absolute inset-x-[0.8em] bottom-[0.8em]">
           <div className="mb-[0.45em] flex items-center justify-between text-[0.78em]">
-            <span className="font-medium text-white">Navy blazer · Slim fit</span>
-            <span className="text-white/55">2 credits</span>
+            {picked ? <span className="font-medium text-white">Burgundy velvet · 3-piece</span> : <span className="text-white/70">Pick an outfit below</span>}
+            {picked && <span className="text-white/55">{ready ? 'HD' : '2 credits'}</span>}
           </div>
-          <div className="h-[0.3em] overflow-hidden rounded-full bg-white/15">
-            <div className="progress h-full rounded-full" style={{ background: 'linear-gradient(90deg,#8be9ff,#60a5fa,#c3cfff)' }} />
+          <div className="h-[0.3em] overflow-hidden rounded-full bg-white/15" style={{ opacity: generating ? 1 : 0, transition: 'opacity 0.3s' }}>
+            <div
+              className="h-full rounded-full"
+              style={{ width: step >= 2 ? '100%' : '6%', transition: generating ? `width ${SCAN}` : 'none', background: 'linear-gradient(90deg,#8be9ff,#60a5fa,#c3cfff)' }}
+            />
           </div>
         </div>
       </div>
@@ -349,16 +443,34 @@ export function TryOnScreen() {
         {swatches.map((bg, i) => (
           <div
             key={bg}
-            className={`flex aspect-square items-center justify-center rounded-[0.8em] ${i === 0 ? 'ring-2 ring-[#a5b4fc] ring-offset-2 ring-offset-[#0d0b12]' : 'ring-1 ring-white/10'}`}
+            className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-[0.8em] transition-shadow duration-300 ${
+              i === (picked ? PICK : 0) ? 'ring-2 ring-[#a5b4fc] ring-offset-2 ring-offset-[#0d0b12]' : 'ring-1 ring-white/10'
+            }`}
             style={{ background: bg }}
           >
             <Shirt size="1.4em" className="text-white/70" strokeWidth={1.6} />
+            {step === 1 && i === PICK && <span className="tryon-tap" />}
           </div>
         ))}
       </div>
 
-      <div className="mx-[0.9em] mt-[0.75em] flex h-[2.8em] shrink-0 items-center justify-center gap-[0.4em] rounded-[0.9em] text-[0.9em] font-semibold text-[#0d0b12]" style={{ background: 'var(--grad)' }}>
-        <Sparkles size="1em" /> Try it on
+      <div
+        className="mx-[0.9em] mt-[0.75em] flex h-[2.8em] shrink-0 items-center justify-center gap-[0.4em] rounded-[0.9em] text-[0.9em] font-semibold text-[#0d0b12] transition-opacity duration-300"
+        style={{ background: 'var(--grad)', opacity: generating ? 0.75 : 1 }}
+      >
+        {generating ? (
+          <>
+            <span className="spin h-[1em] w-[1em] rounded-full border-2 border-[#0d0b12]/25 border-t-[#0d0b12]" /> Generating…
+          </>
+        ) : ready ? (
+          <>
+            <Download size="1em" /> Save to gallery
+          </>
+        ) : (
+          <>
+            <Sparkles size="1em" /> Try it on
+          </>
+        )}
       </div>
       <HomeBar />
     </div>
