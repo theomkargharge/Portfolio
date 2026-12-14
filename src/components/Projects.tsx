@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from 'react';
-import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, CreditCard, Download, FileJson, Hand, Home, Lock, Timer, Wand2 } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, CreditCard, Download, FileJson, Hand, Home, Lock, Lightbulb, Shapes, Timer, Undo2, Wand2, Zap } from 'lucide-react';
 import SectionHeading from './SectionHeading';
 import { Station } from './JourneyPhone';
 import { InspectBubble, RideRequestCard } from './mockups';
@@ -54,6 +54,8 @@ function Widgets({ active }: { active: number }) {
             </div>,
             chip(FileJson, 'cURL · HAR · Postman', '-2s'),
           ],
+          oneclick: [chip(Zap, 'Autofills application forms'), chip(Undo2, '5-second undo · send-only Gmail', '-2s')],
+          cosmic: [chip(Shapes, '7 worlds · 7,000 levels'), chip(Lightbulb, 'Daily puzzle · streaks', '-2s')],
         }[p.id];
         const on = active === i ? 'is-on' : '';
         return (
@@ -76,8 +78,8 @@ function Intro({ onPick, touch = false }: { onPick: (i: number) => void; touch?:
         <span className="serif-accent mt-1 block text-[1.05em] tracking-[-0.01em] text-fg-2">{touch ? 'or swipe the phone.' : 'or drag the phone.'}</span>
       </h3>
       <p className="mt-5 text-[15.5px] leading-[1.7] text-fg-2">
-        Each screen is an animated mock-up of the real product — flight search, GenAI try-on, live ride tracking and an in-app network
-        inspector.
+        Each screen is an animated mock-up of the real product — flight search, GenAI try-on, live ride tracking, an in-app network
+        inspector, a one-click job-application extension and a circuit-puzzle game.
       </p>
       <ol className="mt-8 border-t border-line/[0.07]">
         {projects.map((p, i) => {
@@ -153,13 +155,15 @@ function ProjectInfo({ project }: { project: Project }) {
         ))}
       </div>
 
-      <div className="flex flex-wrap gap-2 pt-9">
-        {project.links.map((l) => (
-          <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="btn btn-ghost !h-10 !px-4 !text-[13.5px]">
-            {l.label} <ArrowUpRight size={14} className="arrow arrow-up text-fg-3" />
-          </a>
-        ))}
-      </div>
+      {project.links.length > 0 && (
+        <div className="flex flex-wrap gap-2 pt-9">
+          {project.links.map((l) => (
+            <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="btn btn-ghost !h-10 !px-4 !text-[13.5px]">
+              {l.label} <ArrowUpRight size={14} className="arrow arrow-up text-fg-3" />
+            </a>
+          ))}
+        </div>
+      )}
     </article>
   );
 }
@@ -278,6 +282,8 @@ function ScrollShowcase() {
     let raf = 0;
     let last = performance.now();
     let act = -1;
+    let shownAccent = '';
+    let shownThumb = '';
 
     // Where the page scroll puts the phone: each story block's centre is one app, and the
     // switch happens over the middle of the gap between two blocks so each app rests a while
@@ -309,8 +315,11 @@ function ScrollShowcase() {
       workLink.h = h;
       workLink.p = p;
       workLink.vel = motion.velocity;
-      el.style.setProperty('--accent', accentAt(RGBS, h, p));
-      if (thumb.current) thumb.current.style.transform = `translateX(${(p + (-1 - p) * h + 1) * 48}px)`;
+      // Restyling the section every frame is costly; only do it when the colour or thumb moves
+      const acc = accentAt(RGBS, h, p);
+      if (acc !== shownAccent) el.style.setProperty('--accent', (shownAccent = acc));
+      const th = `translateX(${((p + (-1 - p) * h + 1) * 48).toFixed(1)}px)`;
+      if (thumb.current && th !== shownThumb) thumb.current.style.transform = shownThumb = th;
       const a = h > 0.5 ? -1 : Math.round(p);
       if (a !== act) {
         act = a;
@@ -431,6 +440,7 @@ function SwipeShowcase() {
     let last = performance.now();
     let act = -1;
     let timer = 0;
+    let shownAccent = '';
 
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
@@ -441,7 +451,8 @@ function SwipeShowcase() {
       workLink.h = h;
       workLink.p = p;
       workLink.vel = motion.velocity;
-      el.style.setProperty('--accent', accentAt(RGBS, h, p));
+      const acc = accentAt(RGBS, h, p);
+      if (acc !== shownAccent) el.style.setProperty('--accent', (shownAccent = acc));
       const a = h > 0.5 ? -1 : Math.round(p);
       if (a !== act) {
         act = a;
@@ -550,7 +561,7 @@ export default function Projects() {
               Apps in real hands, <span className="serif-accent text-fg-2">not just repos.</span>
             </>
           }
-          aside="Four apps live on the App Store and Google Play — from a travel platform with a million downloads to a GenAI product I built solo — plus an open-source Flutter package on pub.dev."
+          aside="Four apps live on the App Store and Google Play — from a travel platform with a million downloads to a GenAI product I built solo — plus an open-source Flutter package, a one-click job-application extension and a Flutter puzzle game in the works."
         />
         {desktop ? <ScrollShowcase /> : <SwipeShowcase />}
       </div>

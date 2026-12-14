@@ -16,22 +16,27 @@ import {
   FileCheck2,
   FileDown,
   Headphones,
+  Lightbulb,
   Linkedin,
   Mail,
   MapPin,
   MessageCircle,
   Mic,
+  MousePointerClick,
   Palmtree,
   Paperclip,
+  Pin,
   Phone as PhoneIcon,
   Plane,
   Radar,
   Send,
   Share2,
+  Undo2,
   Shirt,
   Sparkles,
   Star,
   Wifi,
+  Zap,
 } from 'lucide-react';
 import portrait from '../assets/portrait.jpg';
 import tryOnLook from '../assets/tryon-velvet.jpg';
@@ -775,6 +780,309 @@ export function InspectBubble() {
 }
 
 /* ------------------------------------------------------------------ */
+/* One-Click Apply — select a recruiter's email, Apply Now, sent       */
+/* ------------------------------------------------------------------ */
+
+const APPLY_LAST = 6;
+const APPLIED: { to: string; when: string; fresh?: boolean }[] = [
+  { to: 'hr@nimbuslabs.io', when: '2h ago' },
+  { to: 'jobs@finvista.in', when: 'Yesterday' },
+  { to: 'talent@orbitapps.com', when: 'Mon' },
+];
+const APPLY_WAIT = [0, 1300, 1100, 1300, 1000, 1000, 3600];
+
+export function ApplyScreen() {
+  const [step, setStep] = useState(() => (prefersReducedMotion() ? APPLY_LAST : 1));
+
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    const t = setTimeout(() => setStep((s) => (s >= APPLY_LAST ? 1 : s + 1)), APPLY_WAIT[step]);
+    return () => clearTimeout(t);
+  }, [step]);
+
+  const selected = step >= 2;
+  const countdown = step === 4 ? 5 : step === 5 ? 4 : 0;
+
+  return (
+    <div className="flex h-full flex-col bg-[#0d0c0b]">
+      <StatusBar />
+
+      {/* the browser's address bar */}
+      <div className="mx-[0.9em] mt-[0.4em] flex shrink-0 items-center gap-[0.5em] rounded-full bg-white/[0.07] px-[0.85em] py-[0.45em] text-[0.74em] text-white/55">
+        <span className="h-[0.55em] w-[0.55em] rounded-full bg-[#4ade80]" />
+        <span className="truncate">linkedin.com/posts/acme-hiring</span>
+        <span className="ml-auto flex h-[1.6em] w-[1.6em] shrink-0 items-center justify-center rounded-[0.45em]" style={{ background: 'linear-gradient(150deg,#fbbf24,#ea580c)' }}>
+          <MousePointerClick size="1em" className="text-white" />
+        </span>
+      </div>
+
+      {/* the job post */}
+      <div className="mx-[0.9em] mt-[0.7em] shrink-0 rounded-[1em] border border-white/[0.07] bg-white/[0.03] p-[0.85em]">
+        <div className="flex items-center gap-[0.6em]">
+          <div className="flex h-[2.3em] w-[2.3em] items-center justify-center rounded-[0.7em] bg-[#38bdf8]/15 text-[0.95em] font-bold text-[#7dd3fc]">A</div>
+          <div className="min-w-0 leading-tight">
+            <div className="text-[0.9em] font-semibold text-white">Acme Technologies</div>
+            <div className="text-[0.68em] text-white/45">Hiring · 2h</div>
+          </div>
+        </div>
+        <div className="mt-[0.7em] text-[0.86em] font-semibold leading-snug text-white">We&apos;re hiring a Flutter Developer 🚀</div>
+        <div className="mt-[0.35em] space-y-[0.3em]">
+          <div className="h-[0.42em] w-[92%] rounded-full bg-white/[0.09]" />
+          <div className="h-[0.42em] w-[78%] rounded-full bg-white/[0.09]" />
+        </div>
+        <div className="mt-[0.6em] text-[0.74em] text-white/60">
+          Send your CV to{' '}
+          <span className={`rounded-[0.25em] px-[0.15em] font-mono transition-colors duration-300 ${selected ? 'bg-[#3b82f6]/70 text-white' : 'text-[#fdba74]'}`}>careers@acme.co.in</span>
+        </div>
+
+        {step >= 3 && (
+          <div className="msg-in mt-[0.6em] flex items-center gap-[0.5em]">
+            <span
+              className={`flex items-center gap-[0.35em] rounded-full px-[0.8em] py-[0.4em] text-[0.74em] font-semibold text-[#1a0d02] ${step === 3 ? 'apply-pulse' : ''}`}
+              style={{ background: 'linear-gradient(150deg,#fbbf24,#f97316)' }}
+            >
+              <Send size="1em" /> Apply Now
+            </span>
+            <span className="truncate font-mono text-[0.66em] text-white/45">careers@acme.co.in</span>
+          </div>
+        )}
+      </div>
+
+      {/* the email that goes out */}
+      <div className="mx-[0.9em] mt-[0.6em] shrink-0 overflow-hidden rounded-[1em] border border-white/[0.06] bg-white/[0.02] p-[0.8em] text-[0.72em] leading-[1.55]">
+        <div className="flex items-center gap-[0.4em] text-white/40">
+          <Mail size="1.1em" /> To <span className="truncate text-white/75">careers@acme.co.in</span>
+        </div>
+        <div className="mt-[0.25em] truncate text-white/85">Application — Flutter Developer · Omkar Gharge</div>
+        <div className="mt-[0.5em] text-white/60">
+          Hi Hiring Team,
+          <br />I&apos;d love to be considered for the role at <span className="text-[#fdba74]">Acme</span>…
+        </div>
+        <div className="mt-[0.6em] flex w-fit items-center gap-[0.4em] rounded-[0.6em] border border-white/[0.08] px-[0.6em] py-[0.3em] text-white/70">
+          <Paperclip size="1.05em" /> Omkar_Gharge_Resume.pdf
+        </div>
+      </div>
+
+      {/* application history */}
+      <div className="mx-[0.9em] mt-[0.7em] flex min-h-0 flex-1 flex-col overflow-hidden text-[0.7em]">
+        <div className="mb-[0.4em] flex items-center justify-between uppercase tracking-[0.12em] text-white/40">
+          <span>History</span>
+          <span className="normal-case tracking-normal">Export CSV</span>
+        </div>
+        {[...(step >= 6 ? [{ to: 'careers@acme.co.in', when: 'Just now', fresh: true }] : []), ...APPLIED].map((a) => (
+          <div key={a.to} className={`flex items-center gap-[0.6em] border-t border-white/[0.06] py-[0.5em] ${a.fresh ? 'msg-in' : ''}`}>
+            <Check size="1.1em" className={a.fresh ? 'text-[#4ade80]' : 'text-white/35'} />
+            <span className={`truncate font-mono ${a.fresh ? 'text-white' : 'text-white/60'}`}>{a.to}</span>
+            <span className="ml-auto shrink-0 text-white/35">{a.when}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* undo toast → sent */}
+      <div className="mx-[0.9em] mt-[0.6em] h-[3.1em] shrink-0">
+        {countdown > 0 && (
+          <div key="undo" className="msg-in flex h-full items-center gap-[0.55em] rounded-[0.9em] border border-white/[0.08] bg-[#1c1917] px-[0.8em] text-[0.76em] text-white">
+            <span className="relative flex h-[1.9em] w-[1.9em] shrink-0 items-center justify-center rounded-full border-2 border-[#fdba74]/70 font-mono text-[0.9em] text-[#fdba74]">{countdown}</span>
+            Sending…
+            <span className="ml-auto flex items-center gap-[0.3em] font-semibold text-[#fdba74]">
+              <Undo2 size="1.05em" /> Undo
+            </span>
+          </div>
+        )}
+        {step >= 6 && (
+          <div key="sent" className="msg-in flex h-full items-center gap-[0.55em] rounded-[0.9em] border border-[#4ade80]/25 bg-[#4ade80]/[0.08] px-[0.8em] text-[0.76em] text-[#bbf7d0]">
+            <Check size="1.2em" className="shrink-0 text-[#4ade80]" /> Sent from your Gmail
+          </div>
+        )}
+        {step < 4 && (
+          <div className="flex h-full items-center gap-[0.5em] rounded-[0.9em] border border-dashed border-white/[0.08] px-[0.8em] text-[0.72em] text-white/40">
+            <Zap size="1.05em" className="text-[#fbbf24]" /> Select an email on any site
+          </div>
+        )}
+      </div>
+      <HomeBar />
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Cosmic Loops — turn the tiles until every lamp lights                */
+/* ------------------------------------------------------------------ */
+
+// Wire ends on each tile: N 1 · E 2 · S 4 · W 8. This is the solved board — a tree fed from the
+// power tile at the top left. Each tile starts a few quarter-turns off and is turned home.
+const N4 = 4;
+const SOLVED = [
+  [2, 14, 10, 8],
+  [2, 13, 6, 8],
+  [6, 11, 13, 4],
+  [1, 2, 11, 9],
+];
+const POWER = 0;
+const LAMPS = new Set([3, 4, 7, 11, 12, 13]);
+const START_TURNS: Record<number, number> = { 2: 3, 3: 3, 5: 2, 8: 3, 10: 3, 14: 2, 15: 3 };
+const TAPS = [2, 3, 5, 5, 8, 10, 14, 14, 15]; // the order the tiles get turned (nine taps = par)
+
+const turnMask = (m: number, q: number) => {
+  let v = m;
+  for (let i = 0; i < ((q % 4) + 4) % 4; i++) v = ((v << 1) | (v >> 3)) & 15;
+  return v;
+};
+
+/** Which tiles the current carries to, given each tile's quarter-turns */
+function litFrom(turns: number[]) {
+  const mask = SOLVED.flat().map((m, i) => turnMask(m, turns[i]));
+  const lit = new Set([POWER]);
+  const queue = [POWER];
+  const dirs: [number, number, number, number][] = [
+    [1, -1, 0, 4],
+    [2, 0, 1, 8],
+    [4, 1, 0, 1],
+    [8, 0, -1, 2],
+  ];
+  while (queue.length) {
+    const i = queue.shift()!;
+    const r = Math.floor(i / N4);
+    const c = i % N4;
+    for (const [bit, dr, dc, back] of dirs) {
+      const nr = r + dr;
+      const nc = c + dc;
+      if (!(mask[i] & bit) || nr < 0 || nc < 0 || nr >= N4 || nc >= N4) continue;
+      const j = nr * N4 + nc;
+      if (mask[j] & back && !lit.has(j)) {
+        lit.add(j);
+        queue.push(j);
+      }
+    }
+  }
+  return lit;
+}
+
+const ARMS: [number, string][] = [
+  [1, 'M50 50 V0'],
+  [2, 'M50 50 H100'],
+  [4, 'M50 50 V100'],
+  [8, 'M50 50 H0'],
+];
+
+export function CircuitScreen() {
+  const reduced = prefersReducedMotion();
+  const [round, setRound] = useState(0);
+  const [tap, setTap] = useState(() => (reduced ? TAPS.length : 0));
+
+  useEffect(() => {
+    if (reduced) return;
+    const done = tap >= TAPS.length;
+    const t = setTimeout(
+      () => {
+        if (done) {
+          setRound((r) => r + 1);
+          setTap(0);
+        } else setTap((n) => n + 1);
+      },
+      done ? 3400 : tap === 0 ? 1200 : 620
+    );
+    return () => clearTimeout(t);
+  }, [tap, reduced]);
+
+  // Quarter-turns so far on each tile; it reads as solved when it is a whole turn round
+  const turns = Array.from({ length: N4 * N4 }, (_, i) => START_TURNS[i] ?? 0);
+  TAPS.slice(0, tap).forEach((i) => (turns[i] += 1));
+  const lit = litFrom(turns);
+  const solved = tap >= TAPS.length;
+  const lampsOn = [...LAMPS].filter((i) => lit.has(i)).length;
+  const touching = !solved && tap < TAPS.length ? TAPS[tap] : -1;
+
+  return (
+    <div className="flex h-full flex-col" style={{ background: 'linear-gradient(180deg,#150f33 0%,#0d0a24 55%,#1a0f2e 100%)' }}>
+      <StatusBar />
+
+      <div className="flex shrink-0 items-center justify-between px-[1.1em] pt-[0.5em] text-[0.74em] text-white/55">
+        <span className="flex items-center gap-[0.35em] rounded-full bg-white/[0.07] px-[0.7em] py-[0.25em]">
+          <Star size="1em" className="fill-[#fbbf24] text-[#fbbf24]" /> 312
+        </span>
+        <span className="flex items-center gap-[0.35em] rounded-full bg-white/[0.07] px-[0.7em] py-[0.25em]">🔥 Daily · 6</span>
+      </div>
+
+      <div className="shrink-0 px-[1.1em] pt-[0.9em]">
+        <div className="text-[0.66em] uppercase tracking-[0.18em] text-[#c4b5fd]/70">World 01 · Circuit</div>
+        <div className="mt-[0.15em] flex items-baseline justify-between">
+          <span className="text-[1.6em] font-semibold tracking-[-0.03em] text-white">
+            Level 12<span className="text-[#fb923c]">.</span>
+          </span>
+          <span className="flex gap-[0.15em]">
+            {[0, 1, 2].map((k) => (
+              <Star key={k} size="1em" className={`transition-colors duration-500 ${solved ? 'fill-[#fbbf24] text-[#fbbf24]' : 'text-white/20'}`} />
+            ))}
+          </span>
+        </div>
+        <div className="mt-[0.2em] text-[0.72em] text-white/45">
+          {solved ? 'Every lamp is lit — solved in 9 taps.' : `${lampsOn} of ${LAMPS.size} lamps lit · turn the tiles`}
+        </div>
+      </div>
+
+      <div className="flex min-h-0 flex-1 items-center justify-center px-[1em]">
+        <div key={round} className="grid aspect-square w-full grid-cols-4 gap-[0.3em]">
+          {SOLVED.flat().map((m, i) => {
+            const on = lit.has(i);
+            const isLamp = LAMPS.has(i);
+            const stroke = on ? '#7dd3fc' : 'rgba(196,181,253,0.28)';
+            return (
+              <div key={i} className="relative rounded-[0.7em] bg-white/[0.035] ring-1 ring-white/[0.05]">
+                <svg
+                  viewBox="0 0 100 100"
+                  className="absolute inset-0 h-full w-full transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)]"
+                  style={{ transform: `rotate(${turns[i] * 90}deg)` }}
+                >
+                  {ARMS.filter(([bit]) => m & bit).map(([bit, d]) => (
+                    <path
+                      key={bit}
+                      d={d}
+                      stroke={stroke}
+                      strokeWidth={on ? 7 : 6}
+                      strokeLinecap="round"
+                      fill="none"
+                      className={on ? 'loop-flow' : ''}
+                      style={{ transition: 'stroke 0.4s', filter: on ? 'drop-shadow(0 0 4px rgba(125,211,252,0.8))' : undefined }}
+                    />
+                  ))}
+                  {i === POWER && <circle cx="50" cy="50" r="17" fill="#fb923c" style={{ filter: 'drop-shadow(0 0 7px rgba(251,146,60,0.9))' }} />}
+                  {isLamp && (
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r="14"
+                      fill={on ? '#fde68a' : '#1e1b3a'}
+                      stroke={on ? '#fbbf24' : 'rgba(196,181,253,0.35)'}
+                      strokeWidth="5"
+                      style={{ transition: 'fill 0.4s, stroke 0.4s', filter: on ? 'drop-shadow(0 0 9px rgba(251,191,36,0.95))' : undefined }}
+                    />
+                  )}
+                </svg>
+                {i === touching && tap > 0 && <span key={tap} className="loop-tap pointer-events-none absolute inset-[18%] rounded-full border-2 border-white/70" />}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="mx-[1em] mb-[0.4em] flex shrink-0 items-center justify-around rounded-[1.1em] bg-white/[0.05] py-[0.55em] text-[0.68em] text-white/55">
+        <span className="flex flex-col items-center gap-[0.2em]">
+          <Undo2 size="1.4em" /> Undo
+        </span>
+        <span className="flex flex-col items-center gap-[0.2em]">
+          <Lightbulb size="1.4em" /> Hint
+        </span>
+        <span className="flex flex-col items-center gap-[0.2em]">
+          <Pin size="1.4em" /> Pin
+        </span>
+      </div>
+      <HomeBar />
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* Journey stop — Career, in step with the Experience timeline         */
 /* ------------------------------------------------------------------ */
 
@@ -794,11 +1102,17 @@ export function CareerScreen() {
   useEffect(() => {
     let raf = 0;
     let shown = 0;
+    let lastP = '';
+    let line: HTMLElement | null = null;
     const tick = () => {
       raf = requestAnimationFrame(tick);
-      const line = document.querySelector<HTMLElement>('.timeline');
+      if (!line?.isConnected) line = document.querySelector<HTMLElement>('.timeline');
       if (!line) return;
-      const p = parseFloat(line.style.getPropertyValue('--p')) || 0;
+      // The timeline only changes as the page scrolls — skip the DOM work while it sits still
+      const raw = line.style.getPropertyValue('--p');
+      if (raw === lastP) return;
+      lastP = raw;
+      const p = parseFloat(raw) || 0;
       if (fill.current) fill.current.style.transform = `scaleY(${p.toFixed(3)})`;
       const reached = Math.max(0, line.querySelectorAll(':scope > li.is-lit').length - 1);
       if (reached !== shown) {

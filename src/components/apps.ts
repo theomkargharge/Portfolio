@@ -1,4 +1,4 @@
-import { Car, Plane, Radar, Sparkles, type LucideIcon } from 'lucide-react';
+import { Car, MousePointerClick, Orbit, Plane, Radar, Sparkles, type LucideIcon } from 'lucide-react';
 import type { Project } from '../data';
 import { clamp, easeInOut } from '../hooks';
 
@@ -8,14 +8,19 @@ export const APP_LOOK: Record<Project['id'], { label: string; accent: string; rg
   tryware: { label: 'TryWare', accent: '#a5b4fc', rgb: [165, 180, 252], icon: 'linear-gradient(150deg,#6366f1,#38bdf8)', Glyph: Sparkles },
   buggy: { label: 'Buggy', accent: '#6ee7b7', rgb: [110, 231, 183], icon: 'linear-gradient(150deg,#34d399,#0ea5e9)', Glyph: Car },
   appinspect: { label: 'AppInspect', accent: '#67e8f9', rgb: [103, 232, 249], icon: 'linear-gradient(150deg,#22d3ee,#0e7490)', Glyph: Radar },
+  oneclick: { label: '1-Click', accent: '#fdba74', rgb: [253, 186, 116], icon: 'linear-gradient(150deg,#fbbf24,#ea580c)', Glyph: MousePointerClick },
+  cosmic: { label: 'Cosmic', accent: '#d8b4fe', rgb: [216, 180, 254], icon: 'linear-gradient(150deg,#c084fc,#4c1d95)', Glyph: Orbit },
 };
 
 const HOME_RGB: [number, number, number] = [92, 156, 255];
 
 /* Home-screen grid, as fractions of the screen box — shared by the layout and the launch animation */
 export const ICON = 0.17; // icon tile, fraction of screen width
-export const ICON_Y = 0.318; // centre of the app row, fraction of screen height
 export const COLS = [0.135, 0.378, 0.622, 0.865];
+export const ROWS = [0.318, 0.443]; // centre of each app row, fraction of screen height
+
+/** Centre of app i's icon on the home screen, as fractions of the screen box (4 to a row) */
+export const iconAt = (i: number) => ({ x: COLS[i % COLS.length], y: ROWS[Math.min(Math.floor(i / COLS.length), ROWS.length - 1)] });
 
 /* Glow colour for a phone state: home → violet, between apps → a blend of their accents */
 export function accentAt(rgbs: [number, number, number][], h: number, p: number) {

@@ -52,7 +52,7 @@ export default function Nav() {
       <nav
         className={`mx-auto mt-3 flex h-14 max-w-6xl items-center justify-between rounded-full border pl-2 pr-2 transition-all duration-500 ${
           solid
-            ? 'border-line/[0.08] bg-surface/75 shadow-[0_10px_40px_-12px_var(--shadow)] backdrop-blur-xl'
+            ? 'border-line/[0.08] bg-surface/95 lg:bg-surface/75 shadow-[0_10px_40px_-12px_var(--shadow)] backdrop-blur-xl'
             : 'border-transparent bg-transparent'
         }`}
       >

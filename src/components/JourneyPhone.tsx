@@ -63,8 +63,31 @@ export default function JourneyPhone() {
     let tiltY = 0;
     let lean = 0;
 
-    const watch = new MutationObserver(() => (stale = true));
+    // Re-measure the stops only when something could have moved them: a scroll, a resize, a stop
+    // added or removed. Reading layout every frame forces the browser to redo it every frame, which
+    // is what made phones stutter. A slow heartbeat catches anything else (fonts, reveals).
+    let measured: Stop[] = [];
+    let dirty = true;
+    let mSy = -1;
+    let mVw = 0;
+    let mVh = 0;
+    const holdsStation = (n: Node) => n instanceof Element && (n.matches('[data-station]') || !!n.querySelector('[data-station]'));
+    const watch = new MutationObserver((records) => {
+      for (const r of records) {
+        if ([...r.addedNodes].some(holdsStation) || [...r.removedNodes].some(holdsStation)) {
+          stale = true;
+          dirty = true;
+          return;
+        }
+      }
+    });
     watch.observe(document.body, { childList: true, subtree: true });
+    const ro = new ResizeObserver(() => (dirty = true));
+    ro.observe(document.body);
+    const beat = window.setInterval(() => (dirty = true), 500);
+    let lastTransform = '';
+    let lastSpin = '';
+    let lastAlpha = '';
 
     const onPointer = (e: PointerEvent) => {
       goalY = (e.clientX / window.innerWidth - 0.5) * 12;
@@ -83,15 +106,22 @@ export default function JourneyPhone() {
       }
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const stops: Stop[] = [];
-      for (const m of marks) {
-        const r = m.getBoundingClientRect();
-        if (r.width === 0) continue; // not used at this screen size
-        stops.push({ id: m.dataset.station as StationId, x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, sticky: m.dataset.sticky !== undefined });
+      const sy = window.scrollY;
+      if (dirty || sy !== mSy || vw !== mVw || vh !== mVh) {
+        dirty = false;
+        mSy = sy;
+        mVw = vw;
+        mVh = vh;
+        measured = [];
+        for (const m of marks) {
+          const r = m.getBoundingClientRect();
+          if (r.width === 0) continue; // not used at this screen size
+          measured.push({ id: m.dataset.station as StationId, x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, sticky: m.dataset.sticky !== undefined });
+        }
       }
+      const stops = measured;
       if (!stops.length) return;
 
-      const sy = window.scrollY;
       if (sy !== lastY) {
         dir = sy > lastY ? 1 : -1;
         lastY = sy;
@@ -206,9 +236,13 @@ export default function JourneyPhone() {
       }
       const ox = pinned ? window.scrollX : 0;
       const oy = pinned ? sy : 0;
-      el.style.transform = `translate3d(${(x + ox).toFixed(2)}px, ${(y + oy).toFixed(2)}px, 0) translate(-50%, -50%) scale(${(w / BASE).toFixed(4)})`;
-      el.style.opacity = alpha.toFixed(3);
-      sp.style.transform = `perspective(1400px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`;
+      // Only touch styles that actually changed — an idle phone then costs next to nothing
+      const transform = `translate3d(${(x + ox).toFixed(1)}px, ${(y + oy).toFixed(1)}px, 0) translate(-50%, -50%) scale(${(w / BASE).toFixed(4)})`;
+      const opacity = alpha.toFixed(3);
+      const spinT = `perspective(1400px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`;
+      if (transform !== lastTransform) el.style.transform = lastTransform = transform;
+      if (opacity !== lastAlpha) el.style.opacity = lastAlpha = opacity;
+      if (spinT !== lastSpin) sp.style.transform = lastSpin = spinT;
     };
 
     el.toggleAttribute('inert', true);
@@ -216,6 +250,8 @@ export default function JourneyPhone() {
     return () => {
       cancelAnimationFrame(raf);
       watch.disconnect();
+      ro.disconnect();
+      clearInterval(beat);
       window.removeEventListener('pointermove', onPointer);
     };
   }, []);

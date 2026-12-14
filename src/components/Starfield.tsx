@@ -19,6 +19,10 @@ export default function Starfield() {
     if (!canvas || !ctx) return;
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Phones: the sky is drawn at a lighter resolution and idles at a lower frame rate, leaving
+    // the GPU and main thread free for scrolling (the stars are soft dots, so it looks the same)
+    const touch = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768;
+    const idleEvery = touch ? 3 : 2;
     let w = 0;
     let h = 0;
     let stars: Star[] = [];
@@ -133,14 +137,14 @@ export default function Starfield() {
         nextShot = now + 6000 + Math.random() * 8000;
       }
 
-      // Idle sky only needs ~30fps; anything moving gets every frame
+      // Idle sky only needs ~20–30fps; anything moving gets every frame
       const busy = Math.abs(warp) > 0.3 || shooter || Math.abs(tx - px) > 0.3 || Math.abs(ty - py) > 0.3;
-      if (!busy && frame++ % 2) return;
+      if (!busy && frame++ % idleEvery) return;
       draw(now, dt);
     };
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, touch ? 1.5 : 2);
       const nw = window.innerWidth;
       const nh = window.innerHeight;
       if (stars.length && Math.abs(nw - w) < 40) {

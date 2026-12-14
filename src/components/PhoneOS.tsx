@@ -1,8 +1,8 @@
 import { forwardRef, useCallback, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentType } from 'react';
 import { Download, FileText, Github, Linkedin, Mail, Search, Smartphone, Sparkles } from 'lucide-react';
 import portrait from '../assets/portrait.jpg';
-import { FlightScreen, InspectScreen, RideScreen, StatusBar, TryOnScreen } from './mockups';
-import { APP_LOOK, COLS, ICON, ICON_Y } from './apps';
+import { ApplyScreen, CircuitScreen, FlightScreen, InspectScreen, RideScreen, StatusBar, TryOnScreen } from './mockups';
+import { APP_LOOK, ICON, iconAt } from './apps';
 import { profile, projects, type Project } from '../data';
 import { easeInOut, lerp, smoothstep } from '../hooks';
 
@@ -16,6 +16,8 @@ const SCREENS: Record<Project['id'], ComponentType<{ open: boolean }>> = {
   tryware: TryOnScreen,
   buggy: RideScreen,
   appinspect: InspectScreen,
+  oneclick: ApplyScreen,
+  cosmic: CircuitScreen,
 };
 
 const DOCK = [
@@ -67,8 +69,9 @@ const PhoneOS = forwardRef<PhoneOSHandle, Props>(function PhoneOS({ onLaunch, on
       const e = easeInOut(1 - h);
       if (reduced.current) opacity = e;
       else {
-        const cx = COLS[i] * W;
-        const cy = ICON_Y * H;
+        const at = iconAt(i);
+        const cx = at.x * W;
+        const cy = at.y * H;
         transform = `translate3d(${px((cx - W / 2) * (1 - e))}, ${px((cy - H / 2) * (1 - e))}, 0) scale(${lerp(ICON, 1, e).toFixed(4)})`;
         clip = `inset(${px(((H - W) / 2) * (1 - e))} 0 round ${px(lerp(0.225 * W, R, e))})`;
         face = 1 - smoothstep(0.1, 0.5, e);
@@ -180,6 +183,7 @@ const PhoneOS = forwardRef<PhoneOSHandle, Props>(function PhoneOS({ onLaunch, on
 
           {projects.map((pr, i) => {
             const look = APP_LOOK[pr.id];
+            const at = iconAt(i);
             return (
               <button
                 key={pr.id}
@@ -188,7 +192,7 @@ const PhoneOS = forwardRef<PhoneOSHandle, Props>(function PhoneOS({ onLaunch, on
                 }}
                 type="button"
                 className="os-icon"
-                style={{ left: `${COLS[i] * 100}%`, top: `${ICON_Y * 100}%`, width: `${ICON * 100}%` }}
+                style={{ left: `${at.x * 100}%`, top: `${at.y * 100}%`, width: `${ICON * 100}%` }}
                 onClick={() => onLaunch(i)}
                 aria-label={`Open ${pr.name}`}
               >
@@ -200,24 +204,24 @@ const PhoneOS = forwardRef<PhoneOSHandle, Props>(function PhoneOS({ onLaunch, on
             );
           })}
 
-          <div className="absolute grid grid-cols-2 gap-[4%]" style={{ top: '42.6%', left: '5.5%', right: '5.5%' }}>
-            <div className="os-card flex aspect-square flex-col justify-between p-[0.95em]" style={{ background: 'radial-gradient(120% 90% at 100% 0%, rgba(79,140,255,0.4), rgba(255,255,255,0.05) 60%)' }}>
-              <Download size="1.25em" className="text-[#9cc3ff]" />
+          <div className="absolute grid grid-cols-2 gap-[4%]" style={{ top: '53%', left: '5.5%', right: '5.5%', height: '11.4%' }}>
+            <div className="os-card flex flex-col justify-between p-[0.8em]" style={{ background: 'radial-gradient(120% 90% at 100% 0%, rgba(79,140,255,0.4), rgba(255,255,255,0.05) 60%)' }}>
+              <Download size="1.1em" className="text-[#9cc3ff]" />
               <div>
-                <div className="text-[2.1em] font-semibold leading-none tracking-[-0.04em] text-white">1M+</div>
-                <div className="mt-[0.35em] text-[0.68em] leading-snug text-white/60">downloads · Akbar Travels</div>
+                <div className="text-[1.5em] font-semibold leading-none tracking-[-0.04em] text-white">1M+</div>
+                <div className="mt-[0.3em] truncate text-[0.64em] leading-snug text-white/60">downloads · Akbar Travels</div>
               </div>
             </div>
-            <div className="os-card flex aspect-square flex-col justify-between p-[0.95em]" style={{ background: 'radial-gradient(120% 90% at 100% 0%, rgba(45,212,191,0.36), rgba(255,255,255,0.05) 60%)' }}>
-              <Smartphone size="1.25em" className="text-[#99f6e4]" />
+            <div className="os-card flex flex-col justify-between p-[0.8em]" style={{ background: 'radial-gradient(120% 90% at 100% 0%, rgba(45,212,191,0.36), rgba(255,255,255,0.05) 60%)' }}>
+              <Smartphone size="1.1em" className="text-[#99f6e4]" />
               <div>
-                <div className="text-[2.1em] font-semibold leading-none tracking-[-0.04em] text-white">3.5+</div>
-                <div className="mt-[0.35em] text-[0.68em] leading-snug text-white/60">years shipping Flutter</div>
+                <div className="text-[1.5em] font-semibold leading-none tracking-[-0.04em] text-white">3.5+</div>
+                <div className="mt-[0.3em] truncate text-[0.64em] leading-snug text-white/60">years shipping Flutter</div>
               </div>
             </div>
           </div>
 
-          <div className="os-card absolute flex items-center gap-[0.7em] px-[0.85em]" style={{ top: '64.4%', left: '5.5%', right: '5.5%', height: '9.6%' }}>
+          <div className="os-card absolute flex items-center gap-[0.7em] px-[0.85em]" style={{ top: '66.6%', left: '5.5%', right: '5.5%', height: '9%' }}>
             <span className="flex h-[2.2em] w-[2.2em] shrink-0 items-center justify-center rounded-[0.7em]" style={{ background: 'var(--grad)' }}>
               <Sparkles size="1.1em" className="text-[#0b0b0e]" />
             </span>
@@ -227,7 +231,7 @@ const PhoneOS = forwardRef<PhoneOSHandle, Props>(function PhoneOS({ onLaunch, on
             </div>
           </div>
 
-          <div className="absolute left-1/2 top-[78.2%] flex -translate-x-1/2 items-center gap-[0.35em] rounded-full bg-white/[0.12] px-[0.85em] py-[0.3em] text-[0.7em] text-white/75">
+          <div className="absolute left-1/2 top-[78.9%] flex -translate-x-1/2 items-center gap-[0.35em] rounded-full bg-white/[0.12] px-[0.85em] py-[0.3em] text-[0.7em] text-white/75">
             <Search size="1em" /> Search
           </div>
 

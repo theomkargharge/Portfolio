@@ -11,11 +11,15 @@ export default function Experience() {
     const el = list.current;
     if (!el) return;
     let raf = 0;
+    let shown = '';
     const update = () => {
       raf = 0;
       const r = el.getBoundingClientRect();
       const p = Math.min(1, Math.max(0, (window.innerHeight * 0.55 - r.top) / r.height));
-      el.style.setProperty('--p', p.toFixed(4));
+      const v = p.toFixed(4);
+      if (v === shown) return; // off-screen above or below: nothing to redraw
+      shown = v;
+      el.style.setProperty('--p', v);
       el.querySelectorAll<HTMLElement>(':scope > li').forEach((li) => li.classList.toggle('is-lit', li.offsetTop + 52 <= p * r.height));
     };
     const onScroll = () => {
