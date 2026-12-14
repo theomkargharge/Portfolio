@@ -22,7 +22,7 @@ export const stats = [
 export type Link = { label: string; href: string };
 
 export type Project = {
-  id: 'akbar' | 'tryware' | 'buggy';
+  id: 'akbar' | 'tryware' | 'buggy' | 'appinspect' | 'oneclick' | 'cosmic';
   index: string;
   name: string;
   tagline: string;
@@ -112,6 +112,78 @@ export const projects: Project[] = [
       { label: 'Buggy', href: 'https://play.google.com/store/apps/details?id=com.buggy' },
       { label: 'Buggy Sarathi', href: 'https://play.google.com/store/apps/details?id=com.buggysarathi' },
     ],
+  },
+  {
+    id: 'appinspect',
+    index: '04',
+    name: 'AppInspect',
+    tagline: 'Network inspector for QC',
+    org: 'Open source · Solo build',
+    period: 'Live on pub.dev',
+    category: 'Developer tooling · Flutter package',
+    summary:
+      'A QC-first network inspector for Flutter, published on pub.dev. Testers tap a floating bubble to see the current screen’s API calls — plain-language status, timing, headers and the raw response — and share them as cURL, without a cable or a developer.',
+    highlights: [
+      'Calls grouped by the screen that made them, with failed, slow and repeated calls flagged — and a bubble that turns red the moment one fails.',
+      'Parse errors name the exact field the app couldn’t read. One-tap bug reports bundle a screenshot, cURL, logs and device info; export as cURL, JSON, Markdown, HAR or Postman.',
+      'Safe to ship: tokens, cookies and passwords masked everywhere, off outside debug unless enabled with a compile-time flag, and PIN-locked for UAT builds.',
+    ],
+    metrics: [
+      { value: '160', label: 'Pub points' },
+      { value: '6', label: 'Platforms' },
+      { value: '3', label: 'Packages' },
+    ],
+    stack: ['Flutter', 'Dart', 'Dio', 'package:http', 'NavigatorObserver', 'HAR', 'Postman'],
+    links: [
+      { label: 'pub.dev', href: 'https://pub.dev/packages/app_inspect' },
+      { label: 'GitHub', href: 'https://github.com/theomkargharge/AppInspect' },
+    ],
+  },
+  {
+    id: 'oneclick',
+    index: '05',
+    name: 'One-Click Apply',
+    tagline: 'Job applications in one click',
+    org: 'Personal product · Solo build',
+    period: '2026 · Browser extension',
+    category: 'Productivity · Chrome extension',
+    summary:
+      'A Chromium extension (Chrome, Brave, Edge) for job hunting. Select a recruiter’s email on any page and an Apply Now button appears — one click sends your templated application, resume attached, from your own Gmail. It also autofills job application forms with your saved details.',
+    highlights: [
+      'Works on any site — LinkedIn posts, Naukri, career pages, PDFs, WhatsApp Web. The template personalises itself: priya.sharma@acme.com becomes “Hi Priya” and “…the role at Acme”.',
+      'Pre-send checks for empty subjects, leftover placeholders and no-reply addresses, a 5-second undo, duplicate warnings and an exportable history of every application.',
+      'Form autofill that learns: new questions are saved once and answered everywhere after, drop-downs and resume uploads included — Gmail send-only OAuth scope, data kept in the browser.',
+    ],
+    metrics: [
+      { value: '1 click', label: 'Select → sent' },
+      { value: '5 s', label: 'Undo window' },
+      { value: 'Send-only', label: 'Gmail scope' },
+    ],
+    stack: ['JavaScript', 'Manifest V3', 'Gmail API', 'OAuth 2.0', 'Content scripts', 'Service worker'],
+    links: [],
+  },
+  {
+    id: 'cosmic',
+    index: '06',
+    name: 'Cosmic Loops',
+    tagline: 'Circuit puzzle game',
+    org: 'Personal product · Flutter game',
+    period: 'In development · 2026',
+    category: 'Game · Flutter',
+    summary:
+      'A calm circuit-puzzle game in Flutter: turn the tiles, close the circuit, light every lamp. Seven worlds, each with its own twist, 7,000 generated levels and a daily puzzle — wires drawn as fine lines of light with current flowing through them.',
+    highlights: [
+      'Seven worlds, seven rules — Circuit, Blackout, Apart, Duo, Gears, Surge and Clockwork — on square and hexagon boards cut into rings, hearts and islands.',
+      'A procedural level generator with a hint planner, star ratings by fewest taps, a challenge every five levels and a daily puzzle with streaks.',
+      'Teaches by playing: a guided first level per world, a finger that shows the next tile, nudges when stuck, and a lite-effects mode for older phones.',
+    ],
+    metrics: [
+      { value: '7', label: 'Worlds' },
+      { value: '7,000', label: 'Levels' },
+      { value: 'Daily', label: 'Puzzle + streak' },
+    ],
+    stack: ['Flutter', 'Dart', 'CustomPainter', 'Firebase', 'Remote Config', 'Crashlytics', 'Haptics'],
+    links: [],
   },
 ];
 
